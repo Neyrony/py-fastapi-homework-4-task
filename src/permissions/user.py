@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from fastapi.params import Depends
 
 from config import get_jwt_auth_manager
-from crud.user import get_user_by_id
+from crud.users import get_user_by_id
 from database import UserModel, SessionDep
 from exceptions import BaseSecurityError
 from security.http import TokenDep
@@ -52,3 +52,6 @@ def get_active_user(
         raise HTTPException(status_code=401, detail="User not found or not active.")
 
     return user
+
+
+ActiveUserDep = Annotated[UserModel, Depends(get_active_user)]
