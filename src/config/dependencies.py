@@ -108,4 +108,4 @@ def get_s3_storage_client(
     )
 
 
-EmailSenderDep = Annotated[EmailSender, get_accounts_email_notificator]
+EmailSenderDep = Annotated[EmailSender, Depends(get_accounts_email_notificator)]

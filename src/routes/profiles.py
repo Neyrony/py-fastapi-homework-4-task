@@ -9,7 +9,7 @@ from crud.profiles import is_user_profile_exist, create_profile
 from crud.users import get_user_by_id
 from database import SessionDep, UserGroupEnum
 from exceptions import BaseS3Error
-from permissions.user import ActiveUserDep
+from permissions.users import ActiveUserDep
 from schemas.profiles import ProfileRead, ProfileCreateWithAvatar
 from storages import S3StorageInterface
 

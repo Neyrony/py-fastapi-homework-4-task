@@ -1,13 +1,13 @@
-import datetime
 from typing import Annotated
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 from fastapi.params import Depends
+from jose import ExpiredSignatureError
 
 from config import get_jwt_auth_manager
 from crud.users import get_user_by_id
 from database import UserModel, SessionDep
-from exceptions import BaseSecurityError
+from exceptions import InvalidTokenError, TokenExpiredError
 from security.http import TokenDep
 from security.token_manager import JWTAuthManager
 
@@ -21,16 +21,13 @@ async def get_authenticated_user(
 
     try:
         data = jwt_manager.decode_access_token(token)
-    except BaseSecurityError:
-        raise invalid_token_exc
-
-    exp = data.get("exp")
-    if (
-        not isinstance(exp, (int, float))
-        or exp
-        <= datetime.datetime.now().replace(tzinfo=datetime.timezone.utc).timestamp()
-    ):
-        raise HTTPException(status_code=401, detail="Token has expired.")
+    except TokenExpiredError as exc:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc))
+    except InvalidTokenError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Authorization header format. Expected 'Bearer <token>'",
+        )
 
     user_id = data.get("user_id")
 
