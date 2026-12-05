@@ -39,6 +39,8 @@ from security.interfaces import JWTAuthManagerInterface
 
 router = APIRouter()
 
+BASE_FRONTEND_URL = "http://127.0.0.1:8000"
+
 
 @router.post(
     "/register/",
@@ -136,8 +138,7 @@ async def register_user(
         background_task.add_task(
             send_email_manager.send_activation_email,
             new_user.email,
-            str(request.url_for("activate_account"))
-            + f"?token={activation_token.token}",
+            f"{BASE_FRONTEND_URL}/api/v1/accounts/activate/?token={activation_token.token}",
         )
 
         return UserRegistrationResponseSchema.model_validate(new_user)
@@ -237,7 +238,7 @@ async def activate_account(
     background_task.add_task(
         send_email_manager.send_activation_complete_email,
         user.email,
-        str(request.url_for("login_user")),
+        login_link=f"{BASE_FRONTEND_URL}{request.url_for('login_user').path}",
     )
 
     return MessageResponseSchema(message="User account activated successfully.")
@@ -296,7 +297,7 @@ async def request_password_reset_token(
     background_task.add_task(
         send_email_manager.send_password_reset_email,
         user.email,
-        str(request.url_for("reset_password")) + f"?token={reset_token.token}",
+        f"{BASE_FRONTEND_URL}{request.url_for('reset_password').path}?token={reset_token.token}",
     )
 
     return MessageResponseSchema(
@@ -411,7 +412,7 @@ async def reset_password(
     background_task.add_task(
         send_email_manager.send_password_reset_complete_email,
         user.email,
-        str(request.url_for("login_user")),
+        f"{BASE_FRONTEND_URL}{request.url_for('login_user').path}",
     )
 
     return MessageResponseSchema(message="Password reset successfully.")
