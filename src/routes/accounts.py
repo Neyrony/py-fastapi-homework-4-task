@@ -345,6 +345,9 @@ async def request_password_reset_token(
 )
 async def reset_password(
     data: PasswordResetCompleteRequestSchema,
+    request: Request,
+    send_email_manager: EmailSenderDep,
+    background_task: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponseSchema:
     """
@@ -404,6 +407,12 @@ async def reset_password(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An error occurred while resetting the password.",
         )
+
+    background_task.add_task(
+        send_email_manager.send_password_reset_complete_email,
+        user.email,
+        str(request.url_for("login_user")),
+    )
 
     return MessageResponseSchema(message="Password reset successfully.")
 
