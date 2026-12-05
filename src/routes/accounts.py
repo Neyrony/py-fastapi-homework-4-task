@@ -255,6 +255,9 @@ async def activate_account(
 )
 async def request_password_reset_token(
     data: PasswordResetRequestSchema,
+    request: Request,
+    send_email_manager: EmailSenderDep,
+    background_task: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponseSchema:
     """
@@ -288,6 +291,13 @@ async def request_password_reset_token(
     reset_token = PasswordResetTokenModel(user_id=cast(int, user.id))
     db.add(reset_token)
     await db.commit()
+    await db.refresh(reset_token)
+
+    background_task.add_task(
+        send_email_manager.send_password_reset_email,
+        user.email,
+        str(request.url_for("reset_password")) + f"?token={reset_token.token}",
+    )
 
     return MessageResponseSchema(
         message="If you are registered, you will receive an email with instructions."
