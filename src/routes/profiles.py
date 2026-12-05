@@ -10,7 +10,7 @@ from crud.users import get_user_by_id
 from database import SessionDep, UserGroupEnum
 from exceptions import BaseS3Error
 from permissions.users import ActiveUserDep
-from schemas.profiles import ProfileRead, ProfileCreateWithAvatar
+from schemas.profiles import ProfileResponseSchema, ProfileCreateWithAvatar
 from storages import S3StorageInterface
 
 router = APIRouter()
@@ -18,7 +18,7 @@ router = APIRouter()
 
 @router.post(
     "/users/{user_id}/profile/",
-    response_model=ProfileRead,
+    response_model=ProfileResponseSchema,
     responses={
         400: {"description": "User already has a profile or avatar problem."},
         401: {
@@ -86,7 +86,7 @@ async def create_user_profile(
         file_key=file_name,
     )
 
-    return ProfileRead(
+    return ProfileResponseSchema(
         id=profile.id,
         user_id=profile.user_id,
         first_name=profile.first_name,

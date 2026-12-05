@@ -86,7 +86,7 @@ class ProfileCreateWithAvatar(ProfileBase):
             raise HTTPException(status_code=422, detail=jsonable_encoder(exc.errors()))
 
 
-class ProfileRead(ProfileBase):
+class ProfileResponseSchema(ProfileBase):
     id: int
     user_id: int
     avatar: str
