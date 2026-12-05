@@ -172,6 +172,9 @@ async def register_user(
 )
 async def activate_account(
     activation_data: UserActivationRequestSchema,
+    request: Request,
+    send_email_manager: EmailSenderDep,
+    background_task: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponseSchema:
     """
@@ -230,6 +233,12 @@ async def activate_account(
     user.is_active = True
     await db.delete(token_record)
     await db.commit()
+
+    background_task.add_task(
+        send_email_manager.send_activation_complete_email,
+        user.email,
+        str(request.url_for("login_user")),
+    )
 
     return MessageResponseSchema(message="User account activated successfully.")
 
